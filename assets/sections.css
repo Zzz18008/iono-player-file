@@ -910,7 +910,7 @@
 }
 .rig {
   display: grid;
-  grid-template-columns: 0.62fr 1.38fr;
+  grid-template-columns: 1fr;
   gap: 1px;
   background: var(--line-strong);
   border: 1px solid var(--line-strong);
@@ -1257,6 +1257,14 @@
 }
 .footer__bottom a:hover {
   color: var(--orange);
+}
+.footer__note {
+  max-width: var(--max);
+  margin: 12px auto 0;
+  color: rgba(242, 235, 221, 0.3);
+  font-size: 10px;
+  line-height: 1.65;
+  letter-spacing: 0.02em;
 }
 
 /* ── 响应式 ───────────────────────────────────────────────── */
