@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>IONO — PLAYER FILE / .</title>
+<meta name="description" content="IONO 的游戏档案：3516.7 小时、316 款游戏、8.2 年生涯个人档案。" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23ff4d14'/%3E%3Ctext x='32' y='46' font-family='Helvetica,Arial' font-size='40' font-weight='bold' text-anchor='middle' fill='%23171310'%3EI%3C/text%3E%3C/svg%3E" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta name="theme-color" content="#171310" />
+<link rel="preload" href="assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="assets/fonts.css" />
+<link rel="stylesheet" href="assets/base.css" />
+<link rel="stylesheet" href="assets/sections.css" />
+<link rel="stylesheet" href="assets/game.css" />
+</head>
+<body>
+
+<div class="grain" aria-hidden="true"></div>
+<div class="scanlines" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="scanwipe" id="scanWipe" aria-hidden="true"></div>
+
+<!-- 准星光标 -->
+<div class="cursor" id="cursor" aria-hidden="true">
+  <i class="cursor__h"></i><i class="cursor__v"></i>
+  <div class="cursor__box"><span class="cursor__label">INSPECT</span></div>
+</div>
+
+<!-- 启动 / 开始界面 -->
+<div class="boot" id="boot">
+  <div class="boot__bg" aria-hidden="true">
+    <img src="assets/games/apex.webp" alt="" />
+    <img src="assets/games/fh5.webp" alt="" />
+    <img src="assets/games/celeste.webp" alt="" />
+  </div>
+  <div class="boot__corner mono"><span>IONO // PLAYER FILE</span><span>SIDE A — 2018 / 2026</span></div>
+  <div class="boot__inner">
+    <div class="boot__reel">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 6"/>
+        <circle cx="50" cy="50" r="26" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <circle cx="50" cy="50" r="7" fill="currentColor"/>
+        <g stroke="currentColor" stroke-width="1.5">
+          <line x1="50" y1="24" x2="50" y2="43"/><line x1="50" y1="57" x2="50" y2="76"/>
+          <line x1="24" y1="50" x2="43" y2="50"/><line x1="57" y1="50" x2="76" y2="50"/>
+        </g>
+      </svg>
+    </div>
+    <p class="boot__label mono">SAVE DATA FOUND</p>
+    <div class="boot__name">IONO</div>
+    <div class="boot__meta mono"><span>LOADING ARCHIVE</span><span><span id="bootPct">00</span>%</span></div>
+    <div class="boot__bar"><i id="bootBar"></i></div>
+    <button class="boot__start mono" id="startBtn">PRESS START <em>▶</em></button>
+  </div>
+  <div class="boot__foot mono"><span>SCROLL = MOVE</span><span>HOVER = INSPECT</span><span>CLICK = OPEN</span></div>
+</div>
+
+<!-- 顶部 UI -->
+<header class="nav" id="nav">
+  <div class="nav__grid">
+    <a class="nav__brand" href="#top" data-cursor="HOME"><span class="nav__dot"></span>IONO<span class="mono nav__sub">/PLAYER 01</span></a>
+    <nav class="nav__links" aria-label="关卡导航">
+      <a href="#save" data-stage-link="0" data-cursor="01"><i class="mono">01</i>存档</a>
+      <a href="#loadout" data-stage-link="1" data-cursor="02"><i class="mono">02</i>平台</a>
+      <a href="#library" data-stage-link="2" data-cursor="03"><i class="mono">03</i>游戏库</a>
+      <a href="#played" data-stage-link="3" data-cursor="04"><i class="mono">04</i>常玩</a>
+      <a href="#style" data-stage-link="4" data-cursor="05"><i class="mono">05</i>打法</a>
+      <a href="#rig" data-stage-link="5" data-cursor="06"><i class="mono">06</i>硬件</a>
+    </nav>
+    <div class="nav__status mono">
+      <span class="nav__rec"><i></i>REC</span>
+      <span class="nav__clock"><span id="progressPct">00</span>%</span>
+    </div>
+    <button class="nav__menu mono" id="menuBtn" aria-expanded="false" aria-controls="menu">MENU</button>
+  </div>
+  <div class="nav__progress"><i id="scrollBar"></i></div>
+</header>
+
+<!-- 全屏关卡选择 -->
+<div class="menu" id="menu" aria-hidden="true">
+  <div class="menu__top mono">
+    <span>STAGE SELECT</span>
+    <button class="menu__close" id="menuClose" aria-label="关闭菜单">CLOSE ✕</button>
+  </div>
+  <nav class="menu__links" aria-label="全屏关卡导航">
+    <a href="#save"><i class="mono">01</i><span>存档</span><em class="mono">SAVE FILE</em></a>
+    <a href="#loadout"><i class="mono">02</i><span>平台</span><em class="mono">LOADOUT</em></a>
+    <a href="#library"><i class="mono">03</i><span>游戏库</span><em class="mono">LIBRARY</em></a>
+    <a href="#played"><i class="mono">04</i><span>常玩</span><em class="mono">ON ROTATION</em></a>
+    <a href="#style"><i class="mono">05</i><span>打法</span><em class="mono">PLAY STYLE</em></a>
+    <a href="#rig"><i class="mono">06</i><span>硬件</span><em class="mono">RIG CHECK</em></a>
+  </nav>
+  <div class="menu__foot mono"><span>CHECKPOINTS 06</span><span>COLLECTED — <span id="menuCollected">00</span> / 06</span></div>
+</div>
+
+<!-- 底部 HUD -->
+<aside class="hud" id="hud" aria-hidden="true">
+  <div class="hud__left">
+    <span class="mono">LV</span><b id="hudLevel">15</b>
+    <div class="hud__xp"><i id="hudXp"></i></div>
+  </div>
+  <div class="hud__mid mono">
+    <span id="hudStage">STAGE 00 — START</span>
+    <span class="hud__hint">SCROLL MOVE · HOVER INSPECT · CLICK OPEN</span>
+  </div>
+  <div class="hud__right mono"><span>COLLECTED</span><b id="hudCollected">00 / 06</b></div>
+</aside>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<!-- 游戏档案弹层 -->
+<div class="gfile" id="gfile" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="gfile__backdrop" data-close></div>
+  <div class="gfile__panel">
+    <button class="gfile__close mono" data-close aria-label="关闭">CLOSE ✕</button>
+    <div class="gfile__art"><img id="gfileImg" alt="" /><span class="gfile__scan" aria-hidden="true"></span></div>
+    <div class="gfile__body">
+      <span class="mono gfile__k">GAME FILE / <span id="gfileNo">01</span></span>
+      <h3 id="gfileTitle">—</h3>
+      <div class="gfile__stats mono">
+        <div><b id="gfileHours">0</b><span>HOURS</span></div>
+        <div><b id="gfileAchv">0</b><span>ACHV.</span></div>
+        <div><b id="gfilePlat">—</b><span>PLATFORM</span></div>
+      </div>
+      <p class="mono gfile__tags" id="gfileTags"></p>
+      <div class="gfile__bar" aria-hidden="true"><i id="gfileBar"></i></div>
+    </div>
+  </div>
+</div>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="hero__grid" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <div class="hero__meta mono">
+      <span><i></i>PLAYER 01 — ACTIVE</span>
+      <span>MULTI-PLATFORM / 5 SIGNALS</span>
+    </div>
+
+    <div class="hero__body">
+      <p class="hero__eyebrow mono reveal-mask"><span>PLAYER FILE / 001</span></p>
+      <h1 class="hero__title"><span class="hero__line" data-split>IONO</span></h1>
+      <div class="hero__info">
+        <p class="hero__role">No Game, No Life./你好，我是Iono，欢迎来到我的网页</p>
+        <button class="btn btn--start" id="beginBtn" data-cursor="START"><span>BEGIN RUN</span><em>▶</em></button>
+        <p class="hero__hint mono">SCROLL TO MOVE / HOVER TO INSPECT</p>
+      </div>
+    </div>
+
+    <div class="coverfan" id="coverfan" aria-hidden="true">
+      <figure class="fan fan--a"><img src="assets/games/wallpaper.webp" alt="" loading="eager" /><span class="mono">05</span></figure>
+      <figure class="fan fan--b"><img src="assets/games/celeste.webp" alt="" loading="eager" /><span class="mono">04</span></figure>
+      <figure class="fan fan--c"><img src="assets/games/fh5.webp" alt="" loading="eager" /><span class="mono">03</span></figure>
+      <figure class="fan fan--d"><img src="assets/games/cs2.webp" alt="" loading="eager" /><span class="mono">02</span></figure>
+      <figure class="fan fan--e"><img src="assets/games/apex.webp" alt="" loading="eager" /><span class="mono">01</span></figure>
+    </div>
+
+    <div class="hero__strip">
+      <div class="hstat" data-count="8.2" data-dec="1" data-suffix=" Y" data-tip="从第一份存档建立开始"><b>0</b><span class="mono">YEARS</span></div>
+      <div class="hstat" data-count="3516.7" data-dec="1" data-suffix=" H" data-tip="五个平台累计游戏时长"><b>0</b><span class="mono">PLAYTIME</span></div>
+      <div class="hstat" data-count="316" data-suffix="" data-tip="玩过的游戏总数"><b>0</b><span class="mono">TITLES</span></div>
+      <div class="hstat" data-count="5" data-suffix="" data-tip="100% 全成就通关的作品"><b>0</b><span class="mono">PERFECT</span></div>
+    </div>
+
+    <div class="hero__scroll mono"><i></i>SCROLL</div>
+  </section>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker__track" id="ticker">
+      <span>FPS 老兵</span><em>◆</em><span>组队开黑</span><em>◆</em><span>手感党</span><em>◆</em>
+      <span>刀尖上蹦迪</span><em>◆</em><span>菜但爱刚正面</span><em>◆</em><span>安静开荒</span><em>◆</em>
+      <span>Boss 受害人</span><em>◆</em><span>枪线意识</span><em>◆</em><span>搓招搓出火星</span><em>◆</em>
+      <span>甩锅艺术家</span><em>◆</em><span>社交玩家</span><em>◆</em><span>剧情党</span><em>◆</em>
+    </div>
+  </div>
+
+  <!-- 01 SAVE -->
+  <section class="stage" id="save" data-stage="1" data-name="SAVE FILE">
+    <div class="stage__head">
+      <span class="idx mono">STAGE 01</span>
+      <div class="stage__titles"><h2 class="h2">存档</h2><p class="mono kicker">SAVE FILE / TOTAL RUNTIME</p><span class="stage__quote">每一个小时都算数</span></div>
+      <div class="stage__meta mono"><span>CHECKPOINT 01 / 06</span><span>◈ 30.5%</span></div>
+    </div>
+
+    <div class="stats">
+      <div class="stat stat--wide" data-tip="五个平台（Steam / Switch / PSN / Epic / Xbox）累计游玩时长，含挂机与待机">
+        <div class="stat__value"><span data-count="3516.7" data-dec="1">0</span><em>h</em></div>
+        <div class="stat__meta"><span class="mono">TOTAL PLAYTIME</span><span class="mono tag">5 SIGNALS</span></div>
+        <span class="stat__cue mono">?</span>
+      </div>
+      <div class="stat" data-tip="玩过的游戏总数，其中 Steam 库 150 款">
+        <div class="stat__value"><span data-count="316">0</span><em>款</em></div>
+        <div class="stat__meta"><span class="mono">TITLES</span><span class="mono tag">STEAM 150</span></div>
+        <span class="stat__cue mono">?</span>
+      </div>
+      <div class="stat" data-tip="按当前商店售价估算的整个游戏库总价值">
+        <div class="stat__value"><span class="mono yen">¥</span><span data-count="20588">0</span></div>
+        <div class="stat__meta"><span class="mono">LIBRARY VALUE</span><span class="mono tag">◈ 22.0%</span></div>
+        <span class="stat__cue mono">?</span>
+      </div>
+      <div class="stat" data-tip="已解锁成就总数，约占全库成就的 12.8%">
+        <div class="stat__value"><span data-count="1134">0</span><em>个</em></div>
+        <div class="stat__meta"><span class="mono">ACHIEVEMENTS</span><span class="mono tag">12.8%</span></div>
+        <span class="stat__cue mono">?</span>
+      </div>
+      <div class="stat stat--accent" data-tip="达成 100% 全成就通关的作品数量">
+        <div class="stat__value"><span data-count="32">0</span><em>款</em></div>
+        <div class="stat__meta"><span class="mono">PERFECT</span><span class="mono">100% CLEAR</span></div>
+        <span class="stat__cue mono">?</span>
+      </div>
+    </div>
+
+    <div class="stage__foot mono">
+      <span>DATA — SKLAND / STEAM</span><span>UPDATED 2026.12.02</span><span class="live"><i></i>LIVE SAVE</span>
+    </div>
+    <a class="stage__next mono" href="#loadout">NEXT — 02 LOADOUT <span>↓</span></a>
+  </section>
+
+  <!-- 02 LOADOUT -->
+  <section class="stage" id="loadout" data-stage="2" data-name="LOADOUT">
+    <div class="stage__head">
+      <span class="idx mono">STAGE 02</span>
+      <div class="stage__titles"><h2 class="h2">平台</h2><p class="mono kicker">LOADOUT / FIVE PLATFORMS</p><span class="stage__quote">绝对没有偏心</span></div>
+      <div class="stage__meta mono"><span>CHECKPOINT 02 / 06</span><span>◈ 74% MAIN</span></div>
+    </div>
+
+    <div class="platform__total">
+      <span class="mono">TOTAL 3516.7 H</span>
+      <div class="platform__stack" aria-hidden="true">
+        <i class="p-steam" style="--w:74"></i><i class="p-switch" style="--w:13"></i>
+        <i class="p-ps" style="--w:7"></i><i class="p-epic" style="--w:4"></i><i class="p-xbox" style="--w:3"></i>
+      </div>
+      <span class="mono">100%</span>
+    </div>
+
+    <div class="platform-rows">
+      <div class="platform" style="--pct:74"><span class="platform__no mono">A</span><span class="platform__name">Steam</span><span class="platform__role mono">MAIN / PC</span><span class="platform__bar"><i></i></span><span class="platform__h" data-count="2604">0</span><span class="platform__unit mono">h</span></div>
+      <div class="platform" style="--pct:13"><span class="platform__no mono">B</span><span class="platform__name">Nintendo Switch</span><span class="platform__role mono">POCKET</span><span class="platform__bar"><i></i></span><span class="platform__h" data-count="452">0</span><span class="platform__unit mono">h</span></div>
+      <div class="platform" style="--pct:7"><span class="platform__no mono">C</span><span class="platform__name">PlayStation</span><span class="platform__role mono">EXCLUSIVE</span><span class="platform__bar"><i></i></span><span class="platform__h" data-count="233">0</span><span class="platform__unit mono">h</span></div>
+      <div class="platform" style="--pct:4"><span class="platform__no mono">D</span><span class="platform__name">Epic Games</span><span class="platform__role mono">FREEBIES</span><span class="platform__bar"><i></i></span><span class="platform__h" data-count="131">0</span><span class="platform__unit mono">h</span></div>
+      <div class="platform" style="--pct:3"><span class="platform__no mono">E</span><span class="platform__name">Xbox</span><span class="platform__role mono">SIDE GEAR</span><span class="platform__bar"><i></i></span><span class="platform__h" data-count="95">0</span><span class="platform__unit mono">h</span></div>
+    </div>
+    <a class="stage__next mono" href="#library">NEXT — 03 LIBRARY <span>↓</span></a>
+  </section>
+
+  <!-- 03 LIBRARY (横向) -->
+  <section class="pin" id="library" data-stage="3" data-name="LIBRARY" aria-label="游戏库横向浏览">
+    <div class="pin__stage">
+      <div class="pin__head mono"><span><i></i>STAGE 03 — 游戏库</span><span class="pin__quote">今天先玩哪一个</span><span>SCROLL TO BROWSE / 21 TITLES</span></div>
+      <div class="pin__track" id="pinTrack">
+        <article class="tapecard" data-index="01" data-title="Apex 英雄" data-hours="322.0" data-achv="12 / 12" data-platform="STEAM" data-tags="FPS / 战术竞技" data-cover="assets/games/apex.webp" data-cursor="OPEN">
+          <div class="tapecard__top mono"><span>#01</span><span>FPS</span></div>
+          <div class="tapecard__art"><img src="assets/games/apex.webp" alt="Apex 英雄 封面" loading="lazy" /><span class="tapecard__scan" aria-hidden="true"></span></div>
+          <h3>Apex 英雄</h3>
+          <div class="tapecard__meta mono"><span>322.0 H</span><span>12 / 12</span></div>
+          <div class="tapecard__bar" style="--p:100"><i></i></div>
+        </article>
+        <article class="tapecard" data-index="02" data-title="极限竞速：地平线 4" data-hours="126.9" data-achv="21 / 178" data-platform="STEAM" data-tags="RACING / 开放世界" data-cover="assets/games/fh4.webp" data-cursor="OPEN">
+          <div class="tapecard__top mono"><span>#02</span><span>RACING</span></div>
+          <div class="tapecard__art"><img src="assets/games/fh4.webp" alt="极限竞速 地平线 4 封面" loading="lazy" /><span class="tapecard__scan" aria-hidden="true"></span></div>
+          <h3>地平线 4</h3>
+          <div class="tapecard__meta mono"><span>126.9 H</span><span>21 / 178</span></div>
+          <div class="tapecard__bar" style="--p:39"><i></i></div>
+        </article>
+        <article class="tapecard" data-index="03" data-title="极限竞速：地平线 5" data-hours="111.2" data-achv="54 / 164" data-platform="STEAM" data-tags="RACING / 墨西哥" data-cover="assets/games/fh5.webp" data-cursor="OPEN">
+          <div class="tapecard__top mono"><span>#03</span><span>RACING</span></div>
+          <div class="tapecard__art"><img src="assets/games/fh5.webp" alt="极限竞速 地平线 5 封面" loading="lazy" /><span class="tapecard__scan" aria-hidden="true"></span></div>
+          <h3>地平线 5</h3>
+          <div class="tapecard__meta mono"><span>111.2 H</span><span>54 / 164</span></div>
+          <div class="tapecard__bar" style="--p:35"><i></i></div>
+        </article>
+        <article class="tapecard" data-index="04" data-title="Wallpaper Engine" data-hours="111.1" data-achv="8 / 17" data-platform="STEAM" data-tags="TOOL / 桌面基建" data-cover="assets/games/wallpaper.webp" data-cursor="OPEN">
+          <div class="tapecard__top mono"><span>#04</span><span>TOOL</span></div>
+          <div class="tapecard__art"><img src="assets/games/wallpaper.webp" alt="Wallpaper Engine 封面" loading="lazy" /><span class="tapecard__scan" aria-hidden="true"></span></div>
+          <h3>Wallpaper Engine</h3>
+          <div class="tapecard__meta mono"><span>111.1 H</span><span>8 / 17</span></div>
+          <div class="tapecard__bar" style="--p:35"><i></i></div>
+        </article>
+        <article class="tapecard" data-index="05" data-title="侠盗猎车手 V" data-hours="105.6" data-achv="13 / 77" data-platform="STEAM" data-tags="OPEN WORLD / 洛圣都" data-cover="assets/games/gtav.webp" data-cursor="OPEN">
+          <div class="tapecard__top mono"><span>#05</span><span>OPEN WORLD</span></div>
+          <div class="tapecard__art"><img src="assets/games/gtav.webp" alt="侠盗猎车手 V 封面" loading="lazy" /><span class="tapecard__scan" aria-hidden="true"></span></div>
+          <h3>侠盗猎车手 V</h3>
+          <div class="tapecard__meta mono"><span>105.6 H</span><span>13 / 77</span></div>
+          <div class="tapecard__bar" style="--p:33"><i></i></div>
+        </article>
+        <article class="tapecard" data-index="06" data-title="战地风云 2042" data-hours="100.2" data-achv="24 / 34" data-platform="STEAM" data-tags="FPS / 大规模战场" data-cover="assets/games/bf2042.webp" data-cursor="OPEN">
+          <div class="tapecard__top mono"><span>#06</span><span>FPS</span></div>
+          <div class="tapecard__art"><img src="assets/games/bf2042.webp" alt="战地风云 2042 封面" loading="lazy" /><span class="tapecard__scan" aria-hidden="true"></span></div>
+          <h3>战地风云 2042</h3>
+          <div class="tapecard__meta mono"><span>100.2 H</span><span>24 / 34</span></div>
+          <div class="tapecard__bar" style="--p:31"><i></i></div>
+        </article>
+        <article class="tapecard" data-index="07" data-title="CS2" data-hours="97.8" data-achv="1 / 1" data-platform="STEAM" data-tags="FPS / 一枪一个" data-cover="assets/games/cs2.webp" data-cursor="OPEN">
+          <div class="tapecard__top mono"><span>#07</span><span>FPS</span></div>
+          <div class="tapecard__art"><img src="assets/games/cs2.webp" alt="CS2 封面" loading="lazy" /><span class="tapecard__scan" aria-hidden="true"></span></div>
+          <h3>CS2</h3>
+          <div class="tapecard__meta mono"><span>97.8 H</span><span>1 / 1</span></div>
+          <div class="tapecard__bar" style="--p:30"><i></i></div>
+        </article>
+        <article class="tapecard" data-index="08" data-title="蔚蓝 Celeste" data-hours="80.8" data-achv="20 / 32" data-platform="STEAM" data-tags="PLATFORMER / 与自己和解" data-cover="assets/games/celeste.webp" data-cursor="OPEN">
+          <div class="tapecard__top mono"><span>#08</span><span>PLATFORMER</span></div>
+          <div class="tapecard__art"><img src="assets/games/celeste.webp" alt="蔚蓝 Celeste 封面" loading="lazy" /><span class="tapecard__scan" aria-hidden="true"></span></div>
+          <h3>蔚蓝 Celeste</h3>
+          <div class="tapecard__meta mono"><span>80.8 H</span><span>20 / 32</span></div>
+          <div class="tapecard__bar" style="--p:25"><i></i></div>
+        </article>
+        <article class="tapecard" data-index="09" data-title="星空 Starfield" data-hours="65.5" data-achv="10 / 82" data-platform="STEAM" data-tags="RPG / 一千颗星球" data-cover="assets/games/starfield.webp" data-cursor="OPEN">
+          <div class="tapecard__top mono"><span>#09</span><span>RPG</span></div>
+          <div class="tapecard__art"><img src="assets/games/starfield.webp" alt="星空 Starfield 封面" loading="lazy" /><span class="tapecard__scan" aria-hidden="true"></span></div>
+          <h3>星空 Starfield</h3>
+          <div class="tapecard__meta mono"><span>65.5 H</span><span>10 / 82</span></div>
+          <div class="tapecard__bar" style="--p:20"><i></i></div>
+        </article>
+        <article class="tapecard" data-index="10" data-title="黑暗之魂 3" data-hours="60.4" data-achv="22 / 43" data-platform="STEAM" data-tags="ARPG / 受苦" data-cover="assets/games/ds3.webp" data-cursor="OPEN">
+          <div class="tapecard__top mono"><span>#10</span><span>ARPG</span></div>
+          <div class="tapecard__art"><img src="assets/games/ds3.webp" alt="黑暗之魂 3 封面" loading="lazy" /><span class="tapecard__scan" aria-hidden="true"></span></div>
+          <h3>黑暗之魂 3</h3>
+          <div class="tapecard__meta mono"><span>60.4 H</span><span>22 / 43</span></div>
+          <div class="tapecard__bar" style="--p:19"><i></i></div>
+        </article>
+        <article class="tapecard" data-index="11" data-title="崩坏：星穹铁道" data-hours="218.4" data-achv="12 / 45" data-platform="MIHOYO" data-tags="RPG / 银河列车" data-cover="assets/games/hsr.webp" data-cursor="OPEN">
+          <div class="tapecard__top mono"><span>#11</span><span>RPG</span></div>
+          <div class="tapecard__art"><img src="assets/games/hsr.webp" alt="崩坏：星穹铁道 封面" loading="lazy" /><span class="tapecard__scan" aria-hidden="true"></span></div>
+          <h3>崩坏：星穹铁道</h3>
+          <div class="tapecard__meta mono"><span>218.4 H</span><span>12 / 45</span></div>
+          <div class="tapecard__bar" style="--p:68"><i></i></div>
+        </article>
+        <article class="tapecard" data-index="12" data-title="绝区零" data-hours="156.2" data-achv="18 / 40" data-platform="MIHOYO" data-tags="ARPG / 霓虹都市" data-cover="assets/games/zzz.webp" data-cursor="OPEN">
+          <div class="tapecard__top mono"><span>#12</span><span>ARPG</span></div>
+          <div class="tapecard__art"><img src="assets/games/zzz.webp" alt="绝区零 封面" loading="lazy" /><span class="tapecard__scan" aria-hidden="true"></span></div>
+          <h3>绝区零</h3>
+          <div class="tapecard__meta mono"><span>156.2 H</span><span>18 / 40</span></div>
+          <div class="tapecard__bar" style="--p:48"><i></i></div>
+        </article>
+        <article class="tapecard" data-index="13" data-title="明日方舟：终末地" data-hours="92.6" data-achv="9 / 30" data-platform="GRYPHLINE" data-tags="RPG / 开拓" data-cover="assets/games/endfield.webp" data-cursor="OPEN">
+          <div class="tapecard__top mono"><span>#13</span><span>RPG</span></div>
+          <div class="tapecard__art"><img src="assets/games/endfield.webp" alt="明日方舟：终末地 封面" loading="lazy" /><span class="tapecard__scan" aria-hidden="true"></span></div>
+          <h3>明日方舟：终末地</h3>
+          <div class="tapecard__meta mono"><span>92.6 H</span><span>9 / 30</span></div>
+          <div class="tapecard__bar" style="--p:29"><i></i></div>
+        </article>
+        <article class="tapecard" data-index="14" data-title="异环" data-hours="41.8" data-achv="5 / 24" data-platform="HOTTA" data-tags="OPEN WORLD / 都市异象" data-cover="assets/games/nte.webp" data-cursor="OPEN">
+          <div class="tapecard__top mono"><span>#14</span><span>OPEN WORLD</span></div>
+          <div class="tapecard__art"><img src="assets/games/nte.webp" alt="异环 封面" loading="lazy" /><span class="tapecard__scan" aria-hidden="true"></span></div>
+          <h3>异环</h3>
+          <div class="tapecard__meta mono"><span>41.8 H</span><span>5 / 24</span></div>
+          <div class="tapecard__bar" style="--p:13"><i></i></div>
+        </article>
+        <article class="tapecard" data-index="15" data-title="碧蓝幻想：Relink" data-hours="74.2" data-achv="16 / 49" data-platform="STEAM" data-tags="ARPG / 共斗" data-cover="assets/games/gbf-relink.webp" data-cursor="OPEN">
+          <div class="tapecard__top mono"><span>#15</span><span>ARPG</span></div>
+          <div class="tapecard__art"><img src="assets/games/gbf-relink.webp" alt="碧蓝幻想：Relink 封面" loading="lazy" /><span class="tapecard__scan" aria-hidden="true"></span></div>
+          <h3>碧蓝幻想：Relink</h3>
+          <div class="tapecard__meta mono"><span>74.2 H</span><span>16 / 49</span></div>
+          <div class="tapecard__bar" style="--p:23"><i></i></div>
+        </article>
+        <article class="tapecard" data-index="16" data-title="斯普拉遁 3" data-hours="96.8" data-achv="21 / 46" data-platform="SWITCH" data-tags="SHOOTER / 涂地" data-cover="assets/games/splatoon3.webp" data-cursor="OPEN">
+          <div class="tapecard__top mono"><span>#16</span><span>SHOOTER</span></div>
+          <div class="tapecard__art"><img src="assets/games/splatoon3.webp" alt="斯普拉遁 3 封面" loading="lazy" /><span class="tapecard__scan" aria-hidden="true"></span></div>
+          <h3>斯普拉遁 3</h3>
+          <div class="tapecard__meta mono"><span>96.8 H</span><span>21 / 46</span></div>
+          <div class="tapecard__bar" style="--p:30"><i></i></div>
+        </article>
+        <article class="tapecard" data-index="17" data-title="刺客信条：英灵殿" data-hours="88.3" data-achv="23 / 50" data-platform="STEAM" data-tags="OPEN WORLD / 北欧" data-cover="assets/games/ac-valhalla.webp" data-cursor="OPEN">
+          <div class="tapecard__top mono"><span>#17</span><span>OPEN WORLD</span></div>
+          <div class="tapecard__art"><img src="assets/games/ac-valhalla.webp" alt="刺客信条：英灵殿 封面" loading="lazy" /><span class="tapecard__scan" aria-hidden="true"></span></div>
+          <h3>刺客信条：英灵殿</h3>
+          <div class="tapecard__meta mono"><span>88.3 H</span><span>23 / 50</span></div>
+          <div class="tapecard__bar" style="--p:27"><i></i></div>
+        </article>
+        <article class="tapecard" data-index="18" data-title="塞尔达传说：旷野之息" data-hours="142.6" data-achv="30 / 60" data-platform="SWITCH" data-tags="ADVENTURE / 海拉鲁" data-cover="assets/games/botw.webp" data-cursor="OPEN">
+          <div class="tapecard__top mono"><span>#18</span><span>ADVENTURE</span></div>
+          <div class="tapecard__art"><img src="assets/games/botw.webp" alt="塞尔达传说：旷野之息 封面" loading="lazy" /><span class="tapecard__scan" aria-hidden="true"></span></div>
+          <h3>塞尔达传说：旷野之息</h3>
+          <div class="tapecard__meta mono"><span>142.6 H</span><span>30 / 60</span></div>
+          <div class="tapecard__bar" style="--p:44"><i></i></div>
+        </article>
+        <article class="tapecard" data-index="19" data-title="地平线：西之绝境" data-hours="62.1" data-achv="14 / 62" data-platform="STEAM" data-tags="OPEN WORLD / 机械兽" data-cover="assets/games/horizon-fw.webp" data-cursor="OPEN">
+          <div class="tapecard__top mono"><span>#19</span><span>OPEN WORLD</span></div>
+          <div class="tapecard__art"><img src="assets/games/horizon-fw.webp" alt="地平线：西之绝境 封面" loading="lazy" /><span class="tapecard__scan" aria-hidden="true"></span></div>
+          <h3>地平线：西之绝境</h3>
+          <div class="tapecard__meta mono"><span>62.1 H</span><span>14 / 62</span></div>
+          <div class="tapecard__bar" style="--p:19"><i></i></div>
+        </article>
+        <article class="tapecard" data-index="20" data-title="跑车浪漫旅 7" data-hours="54.7" data-achv="11 / 38" data-platform="PS5" data-tags="RACING / 赛道" data-cover="assets/games/gt7.webp" data-cursor="OPEN">
+          <div class="tapecard__top mono"><span>#20</span><span>RACING</span></div>
+          <div class="tapecard__art"><img src="assets/games/gt7.webp" alt="跑车浪漫旅 7 封面" loading="lazy" /><span class="tapecard__scan" aria-hidden="true"></span></div>
+          <h3>跑车浪漫旅 7</h3>
+          <div class="tapecard__meta mono"><span>54.7 H</span><span>11 / 38</span></div>
+          <div class="tapecard__bar" style="--p:17"><i></i></div>
+        </article>
+        <article class="tapecard" data-index="21" data-title="怪物猎人：崛起" data-hours="66.8" data-achv="24 / 50" data-platform="SWITCH" data-tags="ACTION / 狩猎" data-cover="assets/games/mhrise.webp" data-cursor="OPEN">
+          <div class="tapecard__top mono"><span>#21</span><span>ACTION</span></div>
+          <div class="tapecard__art"><img src="assets/games/mhrise.webp" alt="怪物猎人：崛起 封面" loading="lazy" /><span class="tapecard__scan" aria-hidden="true"></span></div>
+          <h3>怪物猎人：崛起</h3>
+          <div class="tapecard__meta mono"><span>66.8 H</span><span>24 / 50</span></div>
+          <div class="tapecard__bar" style="--p:21"><i></i></div>
+        </article>
+      </div>
+      <div class="pin__hint mono"><i></i>SCROLL / DRAG — 横向翻带</div>
+    </div>
+  </section>
+
+  <!-- 04 ON ROTATION -->
+  <section class="stage played" id="played" data-stage="4" data-name="ON ROTATION">
+    <div class="stage__head">
+      <span class="idx mono">STAGE 04</span>
+      <div class="stage__titles"><h2 class="h2">常玩</h2><p class="mono kicker">ON ROTATION / 我还能玩</p><span class="stage__quote">这里站不下这么多人</span></div>
+      <div class="stage__meta mono"><span>CHECKPOINT 04 / 06</span><span>◈ CLICK — VIEW ALL</span></div>
+    </div>
+
+    <div class="played__grid">
+      <article class="gcard" data-cursor="EXPAND" tabindex="0" data-gallery="arks" data-shots="4" data-game="明日方舟">
+        <div class="gcard__cover"><img src="assets/showcase/arks-1.webp" alt="明日方舟 主界面" loading="lazy" /></div>
+        <div class="gcard__shade"></div>
+        <div class="gcard__top mono"><span>01 / ARKNIGHTS</span><span class="gcard__live"><i></i>DAILY</span></div>
+        <div class="gcard__foot">
+          <h3>明日方舟</h3>
+          <p class="mono">LV 120 · 入职 2019.09 · 干员 404</p>
+        </div>
+        <div class="gcard__stack" aria-hidden="true">
+          <img src="assets/showcase/arks-2.webp" alt="" loading="lazy" />
+          <img src="assets/showcase/arks-3.webp" alt="" loading="lazy" />
+          <img src="assets/showcase/arks-4.webp" alt="" loading="lazy" />
+        </div>
+        <span class="gcard__hint mono">CLICK — VIEW ALL</span>
+      </article>
+
+      <article class="gcard" data-cursor="EXPAND" tabindex="0" data-gallery="endf" data-shots="4" data-game="终末地">
+        <div class="gcard__cover"><img src="assets/showcase/endf-1.webp" alt="明日方舟 终末地 档案" loading="lazy" /></div>
+        <div class="gcard__shade"></div>
+        <div class="gcard__top mono"><span>02 / ENDFIELD</span><span class="gcard__live"><i></i>DAILY</span></div>
+        <div class="gcard__foot">
+          <h3>终末地</h3>
+          <p class="mono">权限等级 60 · 探索等级 7</p>
+        </div>
+        <div class="gcard__stack" aria-hidden="true">
+          <img src="assets/showcase/endf-2.webp" alt="" loading="lazy" />
+          <img src="assets/showcase/endf-3.webp" alt="" loading="lazy" />
+          <img src="assets/showcase/endf-4.webp" alt="" loading="lazy" />
+        </div>
+        <span class="gcard__hint mono">CLICK — VIEW ALL</span>
+      </article>
+
+      <article class="gcard" data-cursor="EXPAND" tabindex="0" data-gallery="zzz" data-shots="17" data-game="绝区零">
+        <div class="gcard__cover"><img src="assets/showcase/zzz-1.webp" alt="绝区零 主界面" loading="lazy" /></div>
+        <div class="gcard__shade"></div>
+        <div class="gcard__top mono"><span>03 / ZENLESS ZONE ZERO</span><span class="gcard__live"><i></i>DAILY</span></div>
+        <div class="gcard__foot">
+          <h3>绝区零</h3>
+          <p class="mono">UID 22436951 · 新艾利都</p>
+        </div>
+        <div class="gcard__stack" aria-hidden="true">
+          <img src="assets/showcase/zzz-5.webp" alt="" loading="lazy" />
+          <img src="assets/showcase/zzz-7.webp" alt="" loading="lazy" />
+          <img src="assets/showcase/zzz-2.webp" alt="" loading="lazy" />
+        </div>
+        <span class="gcard__hint mono">CLICK — VIEW ALL</span>
+      </article>
+
+      <article class="gcard" data-cursor="EXPAND" tabindex="0" data-gallery="other" data-shots="8" data-game="其他游戏">
+        <div class="gcard__cover"><img src="assets/showcase/other-1.webp" alt="其他游戏合集" loading="lazy" /></div>
+        <div class="gcard__shade"></div>
+        <div class="gcard__top mono"><span>04 / OTHER TITLES</span><span class="gcard__live gcard__live--off"><i></i>OFFLINE</span></div>
+        <div class="gcard__foot">
+          <h3>其他游戏</h3>
+          <p class="mono">霍格沃茨之遗 · 艾尔登法环 · 全境封锁 2</p>
+        </div>
+        <div class="gcard__stack" aria-hidden="true">
+          <img src="assets/showcase/other-3.webp" alt="" loading="lazy" />
+          <img src="assets/showcase/other-7.webp" alt="" loading="lazy" />
+          <img src="assets/showcase/other-2.webp" alt="" loading="lazy" />
+        </div>
+        <span class="gcard__hint mono">CLICK — VIEW ALL</span>
+      </article>
+    </div>
+
+    <div class="played__foot mono"><span>4 LIBRARIES — 3 GACHA + 1 MIXED</span><span>CLICK — VIEW ALL</span></div>
+    <a class="stage__next mono" href="#style">NEXT — 05 PLAY STYLE <span>↓</span></a>
+  </section>
+
+  <!-- 05 STYLE -->
+  <section class="stage" id="style" data-stage="5" data-name="PLAY STYLE">
+    <div class="stage__head">
+      <span class="idx mono">STAGE 05</span>
+      <div class="stage__titles"><h2 class="h2">打法</h2><p class="mono kicker">PLAY STYLE / TAGS FROM THE FIELD</p><span class="stage__quote">心疼钱包一秒钟</span></div>
+      <div class="stage__meta mono"><span>CHECKPOINT 05 / 06</span><span>◈ 30 TAGS</span></div>
+    </div>
+
+    <div class="taste__focus">
+      <span class="mono taste__focusLabel">FOCUS —</span>
+      <span class="taste__focusWord" id="focusWord">手感党</span>
+      <span class="mono taste__focusHint">HOVER TO SCAN</span>
+    </div>
+
+    <div class="wordcloud" id="wordcloud">
+      <span class="w" style="--s:5.4" data-hover>Boss受害人</span>
+      <span class="w" style="--s:1.9">枪法薛定谔</span>
+      <span class="w w--big" style="--s:6.6" data-hover>连招</span>
+      <span class="w" style="--s:3.4">社恐友好模式</span>
+      <span class="w" style="--s:2.4">单机避难所</span>
+      <span class="w w--fill" style="--s:4.8" data-hover>社交玩家</span>
+      <span class="w" style="--s:3.9">手感党</span>
+      <span class="w" style="--s:2.1">肾上腺素</span>
+      <span class="w w--outline" style="--s:5.2" data-hover>菜但爱刚正面</span>
+      <span class="w" style="--s:2.8">语音频道麦霸</span>
+      <span class="w w--fill" style="--s:3.2">组队开黑</span>
+      <span class="w" style="--s:4.6" data-hover>刀尖上蹦迪</span>
+      <span class="w" style="--s:2.6">搓招搓出火星</span>
+      <span class="w w--outline" style="--s:3.7">安静开荒</span>
+      <span class="w" style="--s:2.2">甩锅艺术家</span>
+      <span class="w" style="--s:3.1">剧情党</span>
+      <span class="w w--big" style="--s:4.2">战斗本能</span>
+      <span class="w" style="--s:2.5">风景党</span>
+      <span class="w" style="--s:2.9">自由探索</span>
+      <span class="w w--fill" style="--s:2.3">枪线意识</span>
+      <span class="w" style="--s:3.6">沉浸独享</span>
+      <span class="w" style="--s:2.7">地图开荒</span>
+      <span class="w" style="--s:2.0">反应拉满</span>
+      <span class="w w--outline" style="--s:2.8">FPS老兵</span>
+      <span class="w" style="--s:2.4">旅人之心</span>
+      <span class="w" style="--s:3.0">剧情冒险</span>
+      <span class="w" style="--s:2.1">友情压力测试</span>
+      <span class="w w--big" style="--s:3.3">顶级玩家</span>
+      <span class="w" style="--s:2.4">慢热</span>
+      <span class="w" style="--s:2.2">也曾通宵</span>
+    </div>
+
+    <div class="taste__cards">
+      <article class="mini"><span class="mono mini__k">NOW PLAYING</span><h3>喷射战士 3</h3><p class="mono">5.9 H / 2 WEEKS · 75.9 H</p></article>
+      <article class="mini"><span class="mono mini__k">FAVORITE</span><h3>奇异贤伴 爱达之歌</h3><p class="mono">8 H · 13 / 31</p></article>
+      <article class="mini"><span class="mono mini__k">WISHLIST</span><h3>师父 SIFU</h3><p class="mono">¥139.00</p></article>
+    </div>
+    <a class="stage__next mono" href="#rig">NEXT — 06 RIG <span>↓</span></a>
+  </section>
+
+  <!-- 06 RIG -->
+  <section class="stage" id="rig" data-stage="6" data-name="RIG CHECK">
+    <div class="stage__head">
+      <span class="idx mono">STAGE 06</span>
+      <div class="stage__titles"><h2 class="h2">硬件</h2><p class="mono kicker">RIG CHECK / 60% ABOVE AVERAGE</p><span class="stage__quote">喔！在这停顿！</span></div>
+      <div class="stage__meta mono"><span>CHECKPOINT 06 / 06</span><span>GRADE A</span></div>
+    </div>
+
+    <div class="gear__grid">
+      <div class="rig">
+        <div class="rig__grade"><span class="mono">PC SCORE</span><b>A</b><span class="mono">TOP 40%</span><div class="rig__scan" aria-hidden="true"></div></div>
+        <div class="rig__specs">
+          <div class="spec"><span class="mono spec__k">CPU</span><span class="spec__v">AMD Ryzen 7 8845H</span><span class="mono grade grade--b">B</span></div>
+          <div class="spec"><span class="mono spec__k">GPU</span><span class="spec__v">NVIDIA RTX 4070 Laptop</span><span class="mono grade grade--b">B</span></div>
+          <div class="spec"><span class="mono spec__k">RAM</span><span class="spec__v">32 GB Micron 5600</span><span class="mono grade grade--s">S</span></div>
+          <div class="spec"><span class="mono spec__k">SSD</span><span class="spec__v">WD Blue SN580 1TB</span><span class="mono grade grade--s">S</span></div>
+          <div class="spec"><span class="mono spec__k">MOBILE</span><span class="spec__v">iPhone 17 · 8G + 256G</span><span class="mono grade">—</span></div>
+        </div>
+      </div>
+      <div class="chart">
+        <div class="chart__head mono"><span>WEEKLY RUNTIME / 12 WEEKS</span><span>H / WEEK</span></div>
+        <div class="chart__plot" id="chartPlot">
+          <div class="bar" style="--h:20"><i></i><b class="mono">3.6</b></div><div class="bar" style="--h:44"><i></i><b class="mono">8.0</b></div>
+          <div class="bar" style="--h:22"><i></i><b class="mono">3.9</b></div><div class="bar" style="--h:31"><i></i><b class="mono">5.6</b></div>
+          <div class="bar" style="--h:7"><i></i><b class="mono">1.3</b></div><div class="bar" style="--h:2"><i></i><b class="mono">0.4</b></div>
+          <div class="bar" style="--h:15"><i></i><b class="mono">2.7</b></div><div class="bar" style="--h:53"><i></i><b class="mono">9.7</b></div>
+          <div class="bar bar--peak" style="--h:100"><i></i><b class="mono">18.4</b></div><div class="bar" style="--h:1"><i></i><b class="mono">0.2</b></div>
+          <div class="bar" style="--h:29"><i></i><b class="mono">5.3</b></div><div class="bar" style="--h:27"><i></i><b class="mono">5.0</b></div>
+        </div>
+        <div class="chart__axis mono"><span>10 月</span><span>11 月</span><span>12 月</span></div>
+        <div class="chart__foot mono"><span>PEAK — 11 月第 3 周 / 18.4 H</span><span>TOTAL — 63.1 H</span></div>
+      </div>
+    </div>
+    <a class="stage__next mono" href="#vault">BONUS — 记忆碎片 <span>↓</span></a>
+  </section>
+
+  <!-- BONUS — MEMORY VAULT -->
+  <section class="vault" id="vault" data-name="MEMORY VAULT">
+    <div class="vault__pin">
+    <div class="vault__inner">
+      <div class="vault__head">
+        <span class="idx mono">BONUS</span>
+        <div class="stage__titles"><h2 class="h2">记忆碎片</h2><p class="mono kicker">MEMORY VAULT / 61 FRAGMENTS · SCROLL TO SWEEP</p><span class="stage__quote">翻到旧的那一页</span></div>
+        <div class="vault__meta mono"><span>FRAGMENTS <b id="fragCount">00</b> / 61</span><span>CLICK = INSPECT</span></div>
+      </div>
+
+      <div class="vault__field" id="vaultField">
+        <figure class="frag" data-i="01" data-cursor="INSPECT" style="--r:-5deg;--s:1;--ty:0px">
+          <div class="frag__frame"><img src="assets/photos/photo-01.webp" alt="记忆碎片 01" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 01</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="02" data-cursor="INSPECT" style="--r:3.5deg;--s:.97;--ty:6px">
+          <div class="frag__frame"><img src="assets/photos/photo-02.webp" alt="记忆碎片 02" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 02</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="03" data-cursor="INSPECT" style="--r:-2deg;--s:1.03;--ty:-4px">
+          <div class="frag__frame"><img src="assets/photos/photo-03.webp" alt="记忆碎片 03" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 03</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="04" data-cursor="INSPECT" style="--r:6deg;--s:.98;--ty:4px">
+          <div class="frag__frame"><img src="assets/photos/photo-04.webp" alt="记忆碎片 04" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 04</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="05" data-cursor="INSPECT" style="--r:-4deg;--s:1.02;--ty:2px">
+          <div class="frag__frame"><img src="assets/photos/photo-05.webp" alt="记忆碎片 05" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 05</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="06" data-cursor="INSPECT" style="--r:2.5deg;--s:.96;--ty:-6px">
+          <div class="frag__frame"><img src="assets/photos/photo-06.webp" alt="记忆碎片 06" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 06</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="07" data-cursor="INSPECT" style="--r:-6.5deg;--s:1.01;--ty:3px">
+          <div class="frag__frame"><img src="assets/photos/photo-07.webp" alt="记忆碎片 07" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 07</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="08" data-cursor="INSPECT" style="--r:4.5deg;--s:.99;--ty:-2px">
+          <div class="frag__frame"><img src="assets/photos/photo-08.webp" alt="记忆碎片 08" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 08</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="09" data-cursor="INSPECT" style="--r:-3deg;--s:1.04;--ty:8px">
+          <div class="frag__frame"><img src="assets/photos/photo-09.webp" alt="记忆碎片 09" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 09</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="10" data-cursor="INSPECT" style="--r:5deg;--s:.97;--ty:-3px">
+          <div class="frag__frame"><img src="assets/photos/photo-10.webp" alt="记忆碎片 10" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 10</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="11" data-cursor="INSPECT" style="--r:-1.5deg;--s:1;--ty:5px">
+          <div class="frag__frame"><img src="assets/photos/photo-11.webp" alt="记忆碎片 11" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 11</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="12" data-cursor="INSPECT" style="--r:6.5deg;--s:.98;--ty:-5px">
+          <div class="frag__frame"><img src="assets/photos/photo-12.webp" alt="记忆碎片 12" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 12</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="13" data-cursor="INSPECT" style="--r:-4.5deg;--s:1.03;--ty:1px">
+          <div class="frag__frame"><img src="assets/photos/photo-13.webp" alt="记忆碎片 13" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 13</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="14" data-cursor="INSPECT" style="--r:2deg;--s:.96;--ty:7px">
+          <div class="frag__frame"><img src="assets/photos/photo-14.webp" alt="记忆碎片 14" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 14</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="15" data-cursor="INSPECT" style="--r:-5.5deg;--s:1.01;--ty:-7px">
+          <div class="frag__frame"><img src="assets/photos/photo-15.webp" alt="记忆碎片 15" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 15</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="16" data-cursor="INSPECT" style="--r:3deg;--s:1.02;--ty:2px">
+          <div class="frag__frame"><img src="assets/photos/photo-16.webp" alt="记忆碎片 16" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 16</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="17" data-cursor="INSPECT" style="--r:-2.5deg;--s:.97;--ty:-4px">
+          <div class="frag__frame"><img src="assets/photos/photo-17.webp" alt="记忆碎片 17" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 17</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="18" data-cursor="INSPECT" style="--r:5.5deg;--s:.99;--ty:6px">
+          <div class="frag__frame"><img src="assets/photos/photo-18.webp" alt="记忆碎片 18" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 18</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="19" data-cursor="INSPECT" style="--r:-6deg;--s:1.04;--ty:-2px">
+          <div class="frag__frame"><img src="assets/photos/photo-19.webp" alt="记忆碎片 19" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 19</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="20" data-cursor="INSPECT" style="--r:1.5deg;--s:.98;--ty:3px">
+          <div class="frag__frame"><img src="assets/photos/photo-20.webp" alt="记忆碎片 20" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 20</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="21" data-cursor="INSPECT" style="--r:-3.5deg;--s:1;--ty:0px">
+          <div class="frag__frame"><img src="assets/photos/photo-21.webp" alt="记忆碎片 21" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 21</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="22" data-cursor="INSPECT" style="--r:4deg;--s:.98;--ty:5px">
+          <div class="frag__frame"><img src="assets/photos/photo-22.webp" alt="记忆碎片 22" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 22</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="23" data-cursor="INSPECT" style="--r:-5deg;--s:1.02;--ty:-3px">
+          <div class="frag__frame"><img src="assets/photos/photo-23.webp" alt="记忆碎片 23" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 23</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="24" data-cursor="INSPECT" style="--r:2.5deg;--s:.97;--ty:4px">
+          <div class="frag__frame"><img src="assets/photos/photo-24.webp" alt="记忆碎片 24" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 24</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="25" data-cursor="INSPECT" style="--r:-1.5deg;--s:1.01;--ty:-6px">
+          <div class="frag__frame"><img src="assets/photos/photo-25.webp" alt="记忆碎片 25" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 25</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="26" data-cursor="INSPECT" style="--r:-5deg;--s:1.0;--ty:0px">
+          <div class="frag__frame"><img src="assets/photos/photo-26.webp" alt="记忆碎片 26" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 26</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="27" data-cursor="INSPECT" style="--r:3.5deg;--s:0.97;--ty:6px">
+          <div class="frag__frame"><img src="assets/photos/photo-27.webp" alt="记忆碎片 27" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 27</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="28" data-cursor="INSPECT" style="--r:-2deg;--s:1.03;--ty:-4px">
+          <div class="frag__frame"><img src="assets/photos/photo-28.webp" alt="记忆碎片 28" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 28</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="29" data-cursor="INSPECT" style="--r:6deg;--s:0.98;--ty:4px">
+          <div class="frag__frame"><img src="assets/photos/photo-29.webp" alt="记忆碎片 29" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 29</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="30" data-cursor="INSPECT" style="--r:-4deg;--s:1.02;--ty:2px">
+          <div class="frag__frame"><img src="assets/photos/photo-30.webp" alt="记忆碎片 30" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 30</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="31" data-cursor="INSPECT" style="--r:1.5deg;--s:0.99;--ty:-6px">
+          <div class="frag__frame"><img src="assets/photos/photo-31.webp" alt="记忆碎片 31" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 31</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="32" data-cursor="INSPECT" style="--r:-6deg;--s:0.96;--ty:-3px">
+          <div class="frag__frame"><img src="assets/photos/photo-32.webp" alt="记忆碎片 32" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 32</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="33" data-cursor="INSPECT" style="--r:4.5deg;--s:1.01;--ty:5px">
+          <div class="frag__frame"><img src="assets/photos/photo-33.webp" alt="记忆碎片 33" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 33</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="34" data-cursor="INSPECT" style="--r:-1deg;--s:0.98;--ty:7px">
+          <div class="frag__frame"><img src="assets/photos/photo-34.webp" alt="记忆碎片 34" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 34</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="35" data-cursor="INSPECT" style="--r:2.5deg;--s:1.02;--ty:-2px">
+          <div class="frag__frame"><img src="assets/photos/photo-35.webp" alt="记忆碎片 35" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 35</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="36" data-cursor="INSPECT" style="--r:-3.5deg;--s:0.99;--ty:3px">
+          <div class="frag__frame"><img src="assets/photos/photo-36.webp" alt="记忆碎片 36" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 36</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="37" data-cursor="INSPECT" style="--r:5deg;--s:0.97;--ty:-5px">
+          <div class="frag__frame"><img src="assets/photos/photo-37.webp" alt="记忆碎片 37" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 37</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="38" data-cursor="INSPECT" style="--r:-5deg;--s:1.0;--ty:0px">
+          <div class="frag__frame"><img src="assets/photos/photo-38.webp" alt="记忆碎片 38" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 38</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="39" data-cursor="INSPECT" style="--r:3.5deg;--s:0.97;--ty:6px">
+          <div class="frag__frame"><img src="assets/photos/photo-39.webp" alt="记忆碎片 39" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 39</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="40" data-cursor="INSPECT" style="--r:-2deg;--s:1.03;--ty:-4px">
+          <div class="frag__frame"><img src="assets/photos/photo-40.webp" alt="记忆碎片 40" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 40</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="41" data-cursor="INSPECT" style="--r:6deg;--s:0.98;--ty:4px">
+          <div class="frag__frame"><img src="assets/photos/photo-41.webp" alt="记忆碎片 41" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 41</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="42" data-cursor="INSPECT" style="--r:-4deg;--s:1.02;--ty:2px">
+          <div class="frag__frame"><img src="assets/photos/photo-42.webp" alt="记忆碎片 42" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 42</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="43" data-cursor="INSPECT" style="--r:1.5deg;--s:0.99;--ty:-6px">
+          <div class="frag__frame"><img src="assets/photos/photo-43.webp" alt="记忆碎片 43" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 43</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="44" data-cursor="INSPECT" style="--r:-6deg;--s:0.96;--ty:-3px">
+          <div class="frag__frame"><img src="assets/photos/photo-44.webp" alt="记忆碎片 44" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 44</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="45" data-cursor="INSPECT" style="--r:4.5deg;--s:1.01;--ty:5px">
+          <div class="frag__frame"><img src="assets/photos/photo-45.webp" alt="记忆碎片 45" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 45</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="46" data-cursor="INSPECT" style="--r:-1deg;--s:0.98;--ty:7px">
+          <div class="frag__frame"><img src="assets/photos/photo-46.webp" alt="记忆碎片 46" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 46</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="47" data-cursor="INSPECT" style="--r:2.5deg;--s:1.02;--ty:-2px">
+          <div class="frag__frame"><img src="assets/photos/photo-47.webp" alt="记忆碎片 47" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 47</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="48" data-cursor="INSPECT" style="--r:-3.5deg;--s:0.99;--ty:3px">
+          <div class="frag__frame"><img src="assets/photos/photo-48.webp" alt="记忆碎片 48" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 48</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="49" data-cursor="INSPECT" style="--r:5deg;--s:0.97;--ty:-5px">
+          <div class="frag__frame"><img src="assets/photos/photo-49.webp" alt="记忆碎片 49" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 49</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="50" data-cursor="INSPECT" style="--r:-5deg;--s:1.0;--ty:0px">
+          <div class="frag__frame"><img src="assets/photos/photo-50.webp" alt="记忆碎片 50" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 50</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="51" data-cursor="INSPECT" style="--r:3.5deg;--s:0.97;--ty:6px">
+          <div class="frag__frame"><img src="assets/photos/photo-51.webp" alt="记忆碎片 51" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 51</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="52" data-cursor="INSPECT" style="--r:-2deg;--s:1.03;--ty:-4px">
+          <div class="frag__frame"><img src="assets/photos/photo-52.webp" alt="记忆碎片 52" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 52</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="53" data-cursor="INSPECT" style="--r:6deg;--s:0.98;--ty:4px">
+          <div class="frag__frame"><img src="assets/photos/photo-53.webp" alt="记忆碎片 53" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 53</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="54" data-cursor="INSPECT" style="--r:-4deg;--s:1.02;--ty:2px">
+          <div class="frag__frame"><img src="assets/photos/photo-54.webp" alt="记忆碎片 54" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 54</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="55" data-cursor="INSPECT" style="--r:1.5deg;--s:0.99;--ty:-6px">
+          <div class="frag__frame"><img src="assets/photos/photo-55.webp" alt="记忆碎片 55" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 55</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="56" data-cursor="INSPECT" style="--r:-6deg;--s:0.96;--ty:-3px">
+          <div class="frag__frame"><img src="assets/photos/photo-56.webp" alt="记忆碎片 56" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 56</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="57" data-cursor="INSPECT" style="--r:4.5deg;--s:1.01;--ty:5px">
+          <div class="frag__frame"><img src="assets/photos/photo-57.webp" alt="记忆碎片 57" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 57</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="58" data-cursor="INSPECT" style="--r:-1deg;--s:0.98;--ty:7px">
+          <div class="frag__frame"><img src="assets/photos/photo-58.webp" alt="记忆碎片 58" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 58</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="59" data-cursor="INSPECT" style="--r:2.5deg;--s:1.02;--ty:-2px">
+          <div class="frag__frame"><img src="assets/photos/photo-59.webp" alt="记忆碎片 59" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 59</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="60" data-cursor="INSPECT" style="--r:-3.5deg;--s:0.99;--ty:3px">
+          <div class="frag__frame"><img src="assets/photos/photo-60.webp" alt="记忆碎片 60" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 60</span><span>◈</span></figcaption>
+        </figure>
+        <figure class="frag" data-i="61" data-cursor="INSPECT" style="--r:5deg;--s:0.97;--ty:-5px">
+          <div class="frag__frame"><img src="assets/photos/photo-61.webp" alt="记忆碎片 61" loading="lazy" /><span class="frag__scan" aria-hidden="true"></span></div>
+          <figcaption class="frag__cap mono"><span>FRAG 61</span><span>◈</span></figcaption>
+        </figure>
+      </div>
+
+      <div class="vault__foot mono">
+        <span>MEMORY VAULT — 61 FRAGMENTS</span>
+        <button class="vault__shuffle" id="shuffleBtn" data-cursor="SHUFFLE">SHUFFLE ⇄</button>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- 碎片查看器 -->
+  <div class="pview" id="pview" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="pview__backdrop" data-pview-close></div>
+    <div class="pview__ui">
+      <div class="pview__top mono">
+        <span>FRAGMENT <b id="pvNo">01</b> / <b id="pvTotal">25</b></span>
+        <span class="pview__tag" id="pvTag">MEMORY · SCATTERED OBJECT</span>
+        <button class="pview__close mono" data-pview-close aria-label="关闭">CLOSE ✕</button>
+      </div>
+      <div class="pview__art"><img id="pvImg" alt="" /><span class="pview__scan" aria-hidden="true"></span></div>
+      <div class="pview__bottom mono">
+        <button class="pview__nav" id="pvPrev" data-cursor="PREV">◀ PREV</button>
+        <span class="pview__rail"><i id="pvRail"></i></span>
+        <button class="pview__nav" id="pvNext" data-cursor="NEXT">NEXT ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 常玩游戏图集查看器 -->
+  <div class="gview" id="gview" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="gview__backdrop" data-gview-close></div>
+    <div class="gview__ui">
+      <div class="gview__top mono">
+        <span class="gview__name" id="gvName">明日方舟</span>
+        <span class="gview__count"><b id="gvNo">01</b> / <b id="gvTotal">04</b></span>
+        <button class="gview__close mono" data-gview-close aria-label="关闭">CLOSE ✕</button>
+      </div>
+      <div class="gview__stage">
+        <img id="gvImg" alt="" />
+        <span class="gview__scan" aria-hidden="true"></span>
+      </div>
+      <div class="gview__thumbs" id="gvThumbs"></div>
+      <div class="gview__nav mono">
+        <button class="gview__navbtn" id="gvPrev" data-cursor="PREV">◀ PREV</button>
+        <span class="gview__hint">← → 切换 · CLICK THUMBNAIL</span>
+        <button class="gview__navbtn" id="gvNext" data-cursor="NEXT">NEXT ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OUTRO -->
+  <section class="outro" id="end">
+    <div class="outro__rings" aria-hidden="true">
+      <svg viewBox="0 0 600 600"><circle cx="300" cy="300" r="290" fill="none" stroke="currentColor"/><circle cx="300" cy="300" r="210" fill="none" stroke="currentColor" stroke-dasharray="2 8"/><circle cx="300" cy="300" r="120" fill="none" stroke="currentColor"/></svg>
+    </div>
+    <div class="outro__body">
+      <p class="mono outro__kicker">SIDE A — END OF TAPE / 3516.7 H</p>
+      <h2 class="outro__title">TO BE<br />CONTINUED<span class="outro__cursor">_</span></h2>
+      <p class="outro__quote">Pull my Devil Trigger</p>
+      <div class="outro__stats mono">
+        <span><b>316</b> TITLES</span><span><b>1134</b> ACHV.</span><span><b>5</b> PERFECT</span><span><b>∞</b> NEXT</span>
+      </div>
+      <button class="btn btn--replay" id="replayBtn" data-cursor="RESET">REPLAY FROM START <em>↑</em></button>
+    </div>
+    <div class="outro__cassette" aria-hidden="true">
+      <div class="cassette cassette--small">
+        <div class="cassette__shell">
+          <div class="cassette__label">
+            <span class="mono cassette__tag">SIDE B / UNTITLED</span>
+            <span class="cassette__title">Can`t Stop me now</span>
+            <span class="mono cassette__side">REC 00:00:00</span>
+          </div>
+          <div class="cassette__window">
+            <div class="reel reel--l"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="currentColor"/><circle cx="30" cy="30" r="18" fill="none" stroke="currentColor"/><g stroke="currentColor"><line x1="30" y1="8" x2="30" y2="22"/><line x1="30" y1="38" x2="30" y2="52"/><line x1="8" y1="30" x2="22" y2="30"/><line x1="38" y1="30" x2="52" y2="30"/></g><circle cx="30" cy="30" r="5" fill="currentColor"/></svg></div>
+            <div class="cassette__tape"><i></i></div>
+            <div class="reel reel--r"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="currentColor"/><circle cx="30" cy="30" r="18" fill="none" stroke="currentColor"/><g stroke="currentColor"><line x1="30" y1="8" x2="30" y2="22"/><line x1="30" y1="38" x2="30" y2="52"/><line x1="8" y1="30" x2="22" y2="30"/><line x1="38" y1="30" x2="52" y2="30"/></g><circle cx="30" cy="30" r="5" fill="currentColor"/></svg></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer__grid">
+      <div class="footer__col"><span class="mono">IONO</span><p class="footer__big">PLAYER<br />FILE 001</p></div>
+      <div class="footer__col"><span class="mono">PALETTE</span><div class="swatches"><span style="--c:#ff4d14"></span><span style="--c:#f2ebdd"></span><span style="--c:#171310"></span></div><p class="mono">#FF4D14 / #F2EBDD / #171310</p></div>
+      <div class="footer__col"><span class="mono">STAGES</span><nav class="footer__links"><a href="#save">01 存档</a><a href="#loadout">02 平台</a><a href="#library">03 游戏库</a><a href="#played">04 常玩</a><a href="#style">05 打法</a><a href="#rig">06 硬件</a></nav></div>
+      <div class="footer__col"><span class="mono">STATUS</span><p class="mono">OFFLINE<br />SAVE 100%<br />2026.12.02</p></div>
+    </div>
+    <div class="footer__bottom mono"><span>© 2026 IONO</span><span>SIDE A — 8.2 YEARS</span><a href="#top">RESTART ↑</a></div>
+  </footer>
+
+</main>
+
+<div class="tr" id="tr" aria-hidden="true"><span class="tr__label mono" id="trLabel"></span></div>
+<script src="assets/app.js"></script>
+</body>
+</html>
